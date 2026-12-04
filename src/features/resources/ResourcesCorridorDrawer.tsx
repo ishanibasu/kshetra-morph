@@ -231,7 +231,7 @@ export const ResourcesCorridorDrawer: React.FC = () => {
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
               Ordinary attendees and commercial vendors are strictly blocked from{' '}
-              <span className="font-mono text-emerald-300">emergency_only</span> corridors in Dijkstra routing.
+              <span className="font-mono text-emerald-300">emergency_only</span> corridors in A* routing.
             </p>
 
             <div className="grid grid-cols-3 gap-2">

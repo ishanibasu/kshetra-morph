@@ -37,6 +37,7 @@ import type {
   VenueGeoConfig,
   VenueTheme,
 } from '../../domain/types';
+import { normalizeVenueTheme, VENUE_THEME_OPTIONS } from '../../domain/venueThemes';
 import { useKshetraStore } from '../../store/useKshetraStore';
 
 const DEFAULT_CUSTOM_ZONES: RealVenueZoneBlueprint[] = [
@@ -176,7 +177,7 @@ export const RealVenueBuilderModal: React.FC = () => {
   const [eventType, setEventType] = useState<OperationalEvent['eventType']>(
     'Rath Yatra & Religious Gathering'
   );
-  const [venueTheme, setVenueTheme] = useState<VenueTheme>('temple_corridor');
+  const [venueTheme, setVenueTheme] = useState<VenueTheme>('rath_yatra');
   const [metersPerUnit, setMetersPerUnit] = useState<number>(4.0);
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const [zones, setZones] = useState<RealVenueZoneBlueprint[]>(DEFAULT_CUSTOM_ZONES);
@@ -288,7 +289,7 @@ export const RealVenueBuilderModal: React.FC = () => {
       setCity(guessedCity);
       setFormattedAddress(addr);
       setPlaceId(place.id);
-      setVenueTheme('custom_real');
+      setVenueTheme('general_gathering');
       setSearchInput(disp);
       setZones(DEFAULT_CUSTOM_ZONES.map((z) => ({ ...z, center: { ...z.center }, size: { ...z.size } })));
       void fetchOsmForOrigin(lat, lng, metersPerUnit);
@@ -577,17 +578,35 @@ export const RealVenueBuilderModal: React.FC = () => {
                   <div>
                     <label className="block text-[10px] text-slate-400 mb-0.5">3D Architecture Theme</label>
                     <select
-                      value={venueTheme}
-                      onChange={(e) => setVenueTheme(e.target.value as VenueTheme)}
+                      value={normalizeVenueTheme(venueTheme)}
+                      onChange={(e) => {
+                        const next = e.target.value as VenueTheme;
+                        setVenueTheme(next);
+                        const match = VENUE_THEME_OPTIONS.find((opt) => opt.id === next);
+                        if (match) setEventType(match.defaultEventType);
+                      }}
                       className="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"
                     >
-                      <option value="temple_corridor">Temple Corridor &amp; Chariots</option>
-                      <option value="heritage_monument">Heritage Marble Monument</option>
-                      <option value="urban_boulevard">Urban Festival Boulevard</option>
-                      <option value="custom_real">Generic Civic + OSM 3D</option>
+                      {VENUE_THEME_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
+
+                {(() => {
+                  const activeOpt = VENUE_THEME_OPTIONS.find(
+                    (opt) => opt.id === normalizeVenueTheme(venueTheme)
+                  );
+                  return activeOpt ? (
+                    <div className="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-cyan-500/20 text-[10px] text-slate-300 leading-snug">
+                      <span className="text-cyan-300 font-semibold">{activeOpt.shortLabel}: </span>
+                      {activeOpt.description}
+                    </div>
+                  ) : null;
+                })()}
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>

@@ -30,7 +30,7 @@ Kshetra-Morph is a full-stack spatial operating system that transforms instituti
 
 5. **Incident Lifecycle, Dynamic Rerouting & 60s SLA (`src/domain/incidentMachine.ts`)**
    - Enforced 8-state machine: `reported -> triaged -> assigned -> acknowledged -> en_route -> on_scene -> resolved -> closed` (with mandatory resolution notes).
-   - Dijkstra responder ranking with automatic mid-walk rerouting if a corridor is blocked while a volunteer is `en_route`, plus 60-second acknowledgment SLA countdown and escalation alerts.
+   - A* shortest-path responder ranking with automatic mid-walk rerouting if a corridor is blocked while a volunteer is `en_route`, plus 60-second acknowledgment SLA countdown and escalation alerts.
 
 6. **Human-in-the-Loop Actuation, Dynamic Relocations & After-Action Accountability (`src/domain/interventionEngine.ts`, `ReportsAuditDrawer.tsx`)**
    - Explainable crowd-relief cards with 60s gradual actuation, 120s per-zone cooldown, and unobstructed Emergency Stop.
@@ -52,7 +52,7 @@ Kshetra-Morph is a full-stack spatial operating system that transforms instituti
 | Browser Voice Audio Recording (`MediaRecorder`) | **REAL** | Captures real mic audio (`webm`/`ogg`/`mp4`, 30s max) sent to `/api/v1/ingest` or queued in IndexedDB when offline. |
 | Browser Live Speech Preview (`SpeechRecognition`) | **REAL (Best-Effort)** | Live draft transcript in supported Chrome/Edge browsers; falls back seamlessly to audio upload for server parsing. |
 | Crowd Simulation, Conservation & 5m Forecast | **REAL** | Seeded conserved math engine (`<= 100%` zone headroom cap) + 3D/2D spatial twin. |
-| Vendor Logistics & Safe Rerouting | **REAL** | Real state transitions, delay detection, readiness auto-completion, and non-emergency Dijkstra pathfinding. |
+| Vendor Logistics & Safe Rerouting | **REAL** | Real state transitions, delay detection, readiness auto-completion, and non-emergency A* pathfinding. |
 | Offline Persistence & Sync Conflict Detection | **REAL** | Real browser IndexedDB store (`workspaces` + `offlineQueue`) with reconnect conflict detection. |
 | SHA-256 Hash-Chained Audit Ledger & Reports | **REAL** | Pure TypeScript synchronous SHA-256 chaining, verification, JSON/CSV export, and print view. |
 | Gemini Multimodal Transcription & Triage | **LOCAL FALLBACK** (Real when `GEMINI_API_KEY` set) | Server `@google/genai` uses `gemini-4-hydrogen` -> `gemini-2.5-flash` when configured, or deterministic EN/HI/OR/BN local parser when unconfigured. |

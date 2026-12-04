@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Columns2, Globe2, Box, Map as MapIcon, Maximize2, Minimize2, PlusCircle } from 'lucide-react';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
+import type { VenueTheme } from '../../domain/types';
+import { normalizeVenueTheme, VENUE_THEME_OPTIONS } from '../../domain/venueThemes';
 import { useKshetraStore } from '../../store/useKshetraStore';
 import { RealWorldMapView } from './RealWorldMapView';
 import { VenueMap2D } from './VenueMap2D';
@@ -10,12 +12,65 @@ export const SpatialViewportManager: React.FC = () => {
   const viewportMode = useKshetraStore((s) => s.viewportMode);
   const setViewportMode = useKshetraStore((s) => s.setViewportMode);
   const setVenueBuilderOpen = useKshetraStore((s) => s.setVenueBuilderOpen);
+  const updateActiveEventGeoConfig = useKshetraStore((s) => s.updateActiveEventGeoConfig);
   const workspaces = useKshetraStore((s) => s.workspaces);
   const activeEventId = useKshetraStore((s) => s.activeEventId);
   const [splitBias, setSplitBias] = useState<'equal' | 'real' | '3d'>('equal');
 
   const activeWs = workspaces.find((w) => w.event.id === activeEventId) ?? workspaces[0];
-  const osmCount = activeWs.event.geoConfig?.osmBuildings?.length ?? 0;
+  const geo = activeWs.event.geoConfig;
+  const osmCount = geo?.osmBuildings?.length ?? 0;
+  const currentTheme = normalizeVenueTheme(geo?.venueTheme ?? 'campus');
+
+  const handleThemeChange = (nextTheme: VenueTheme) => {
+    updateActiveEventGeoConfig({
+      originLat: geo?.originLat ?? Number.NaN,
+      originLng: geo?.originLng ?? Number.NaN,
+      placeSearchQuery:
+        geo?.placeSearchQuery ?? `${activeWs.event.venueName}, ${activeWs.event.city}, India`,
+      placeId: geo?.placeId,
+      formattedAddress: geo?.formattedAddress,
+      zoom: geo?.zoom ?? 17,
+      metersPerUnit: geo?.metersPerUnit ?? 3.6,
+      venueTheme: nextTheme,
+      realWorldEnabled: geo?.realWorldEnabled ?? true,
+      osmImportedAtIso: geo?.osmImportedAtIso,
+      osmBuildings: geo?.osmBuildings ?? [],
+      osmRoads: geo?.osmRoads ?? [],
+    });
+  };
+
+  const renderTwinBadge = () => (
+    <div className="no-print pointer-events-auto absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-white/15 text-[11px] font-semibold text-white shadow-lg">
+      <Box className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+      <span className="hidden sm:inline">3D Twin</span>
+      <span className="text-slate-600 hidden sm:inline">·</span>
+      <label htmlFor="live-3d-theme-select" className="sr-only">
+        3D Architecture Theme
+      </label>
+      <select
+        id="live-3d-theme-select"
+        value={currentTheme}
+        onChange={(e) => handleThemeChange(e.target.value as VenueTheme)}
+        title="Switch 3D Architectural Classification Theme live"
+        className="bg-slate-900 hover:bg-slate-800 border border-white/15 rounded-lg px-1.5 py-0.5 text-[11px] font-medium text-cyan-200 focus:outline-none focus:ring-1 focus:ring-cyan-400 cursor-pointer max-w-[165px] truncate"
+      >
+        <option value="campus" className="bg-slate-950 text-slate-100">
+          Summit Campus Classic
+        </option>
+        {VENUE_THEME_OPTIONS.map((opt) => (
+          <option key={opt.id} value={opt.id} className="bg-slate-950 text-slate-100">
+            {opt.shortLabel}
+          </option>
+        ))}
+      </select>
+      {osmCount > 0 && (
+        <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-200 whitespace-nowrap">
+          OSM {osmCount}
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950 flex flex-col">
@@ -82,7 +137,7 @@ export const SpatialViewportManager: React.FC = () => {
         <button
           type="button"
           onClick={() => setVenueBuilderOpen(true)}
-          title="No-Code Venue Builder: Load Puri Jagannath Temple, Victoria Memorial, Park Street, or any real-world venue"
+          title="No-Code Venue Builder: Load Puri Jagannath Temple, Victoria Memorial, Park Street, Durga Puja, or any real-world venue"
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold whitespace-nowrap transition-colors"
         >
           <PlusCircle className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
@@ -135,15 +190,7 @@ export const SpatialViewportManager: React.FC = () => {
               <VenueTwinCanvas />
             </ErrorBoundary>
 
-            <div className="no-print pointer-events-none absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/85 border border-white/15 text-[11px] font-semibold text-white shadow-lg">
-              <Box className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-              <span>3D Spatial Twin</span>
-              {osmCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-200">
-                  OSM {osmCount} bldgs
-                </span>
-              )}
-            </div>
+            {renderTwinBadge()}
 
             <button
               type="button"
@@ -162,10 +209,11 @@ export const SpatialViewportManager: React.FC = () => {
       )}
 
       {viewportMode === '3d' && (
-        <div className="flex-1 min-h-0 w-full h-full">
+        <div className="relative flex-1 min-h-0 w-full h-full">
           <ErrorBoundary moduleName="3D Procedural Digital Twin">
             <VenueTwinCanvas />
           </ErrorBoundary>
+          {renderTwinBadge()}
         </div>
       )}
 

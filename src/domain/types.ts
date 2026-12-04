@@ -598,8 +598,20 @@ export interface EmergencyContact {
   zoneScope: string;
 }
 
+export type CanonicalVenueTheme =
+  | 'music_concert'
+  | 'business_summit'
+  | 'puja_festival'
+  | 'historical_monument'
+  | 'rath_yatra'
+  | 'street_carnival'
+  | 'sports_marathon'
+  | 'general_gathering';
+
 export type VenueTheme =
   | 'campus'
+  | CanonicalVenueTheme
+  // Legacy theme IDs preserved for backward compatibility with existing saved workspaces
   | 'temple_corridor'
   | 'heritage_monument'
   | 'urban_boulevard'

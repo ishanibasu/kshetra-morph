@@ -122,10 +122,12 @@ test('Routing respects emergency corridor protection and blocked routes', () => 
   assert.equal(isRouteEligibleForAgent(emergRoute, 'vendor'), false);
   assert.equal(isRouteEligibleForAgent(emergRoute, 'responder'), true);
 
-  // Responder from medical-station to main-stage uses emergency corridor
+  // Responder from medical-station to main-stage uses emergency corridor via A*
   const respPath = findShortestRoutePath('medical-station', 'main-stage', ws.routes, 'responder', ws.zones);
   assert.equal(respPath.reachable, true);
   assert.equal(respPath.usedEmergencyCorridor, true);
+  assert.equal(respPath.algorithm, 'a_star');
+  assert.ok((respPath.nodesExpanded ?? 0) > 0);
 
   // Blocking all routes into medical-station leaves no invented route
   const blockedRoutes = ws.routes.map((r) =>
@@ -135,6 +137,7 @@ test('Routing respects emergency corridor protection and blocked routes', () => 
   );
   const blockedResult = findShortestRoutePath('medical-station', 'main-stage', blockedRoutes, 'responder', ws.zones);
   assert.equal(blockedResult.reachable, false);
+  assert.equal(blockedResult.algorithm, 'a_star');
   assert.ok(blockedResult.warning);
 });
 

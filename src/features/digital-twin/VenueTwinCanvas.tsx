@@ -243,7 +243,7 @@ export const VenueTwinCanvas: React.FC = () => {
     const initialWs = useKshetraStore.getState().getActiveWorkspace();
     const initialPresets = initialWs ? computeDynamicCameraPresets(initialWs) : FALLBACK_CAMERA_PRESETS;
     const isRealWorldProcedural = Boolean(
-      initialWs.event.geoConfig?.realWorldEnabled &&
+      initialWs.event.geoConfig &&
         (initialWs.event.geoConfig.venueTheme !== 'campus' ||
           (initialWs.event.geoConfig.osmBuildings?.length ?? 0) > 0)
     );
